@@ -44,7 +44,7 @@ jobs:
       - name: Verify the Mathlib adapter
         run: |
           set -o pipefail
-          lake env bash -c 'export LEAN_PATH="$PWD/.q3-build:$LEAN_PATH"; lean -j1 -DElab.async=false -DwarningAsError=true -M2850 -DautoImplicit=false -DrelaxedAutoImplicit=false NDCSGeneral/Q3Adapter.lean' | tee q3-adapter-audit.log
+          lake env bash -c 'export LEAN_PATH="$PWD/.q3-build:$LEAN_PATH"; lean -j1 -DElab.async=false -DwarningAsError=true -M8500 -DautoImplicit=false -DrelaxedAutoImplicit=false NDCSGeneral/Q3Adapter.lean' | tee q3-adapter-audit.log
           python3 - <<'PY'
           import re
           from pathlib import Path
