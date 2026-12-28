@@ -21,3 +21,18 @@ lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false Audit.lean
 ```
 
 CI checks the build and the transitive axioms of the four theorem interfaces against the standard Lean axioms.
+
+## Q(3): a gcd-two-or-three intersection
+
+For every finite covering of the integers by pairwise distinct square-free moduli greater than one, there are two distinct residue classes with a common integer and moduli whose gcd is 2 or 3.
+
+The standalone entry points are `NDCSGeneral.Q3.Fourteen.target`, `finite` and `indexed` in `NDCSGeneral/Q3/Pass14/Final14.lean`. They require only Lean 4.30.0 and Std; the indexed theorem uses distinct moduli on Fin n. The previous private replay verified all eleven proof obligations and only the standard axioms propext, Classical.choice and Quot.sound. The separate Mathlib adapter in `NDCSGeneral/Q3Adapter.lean` is subject to the new CI check. This branch contains only the transitive proof sources, not the private exploration logs or Q(2) research. The proof was developed with AI assistance.
+
+Reproduce the strict standalone verification from the repository root:
+
+```sh
+cd lean-general
+python3 scripts/build_q3.py --jobs 3
+```
+
+The script checks the source SHA-256 manifest, builds all required modules in dependency order, and reports the final axioms. The GitHub Actions workflow also checks the Mathlib adapter against the existing NDCS definitions.
