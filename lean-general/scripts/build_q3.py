@@ -38,40 +38,62 @@ for m, p in files.items():
     deps[m] = imports & files.keys()
 
 env = dict(os.environ, LEAN_PATH=str(build), LEAN_NUM_THREADS="1")
-flags = ["-j1", "-DElab.async=false", "-DwarningAsError=true", "-M2850",
+flags = ["-j1", "-DElab.async=false", "-DwarningAsError=true",
          "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
-def check(mod):
+# The original strict replay used 8500 MiB for these heavier modules.
+heavy = {m for m in files if m.rsplit(".", 1)[-1] in {
+    "OneCost", "TwoCost", "RankCheck2", "RankCheck3", "RankCheck4"}}
+
+class MemoryLimit(RuntimeError):
+    pass
+
+def check(mod, limit):
     output = build.joinpath(*mod.split(".")).with_suffix(".olean")
     output.parent.mkdir(parents=True, exist_ok=True)
-    proc = subprocess.run(["lean", *flags, "-o", str(output), str(files[mod])],
+    proc = subprocess.run(["lean", *flags, f"-M{limit}", "-o", str(output), str(files[mod])],
                           cwd=root, env=env, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True)
     if proc.returncode:
+        if limit < 8500 and "excessive memory consumption" in proc.stdout:
+            raise MemoryLimit(f"{mod}: kernel memory limit at {limit} MiB")
         raise RuntimeError(f"{mod} failed:\n{proc.stdout}")
     return mod
 
 pending, done, running = set(files), set(), {}
 with ThreadPoolExecutor(max_workers=args.jobs) as pool:
     while pending or running:
-        for m in sorted(pending):
-            if len(running) == args.jobs:
-                break
-            if deps[m] <= done:
-                running[pool.submit(check, m)] = m
+        ready = sorted(m for m in pending if deps[m] <= done)
+        heavy_ready = [m for m in ready if m in heavy]
+        if heavy_ready:
+            if not running:
+                m = heavy_ready[0]
+                print(f"Checking {m} alone with 8500 MiB", flush=True)
+                running[pool.submit(check, m, 8500)] = m
+                pending.remove(m)
+        elif not any(m in heavy for m in running.values()):
+            for m in ready:
+                if len(running) == min(args.jobs, 3):
+                    break
+                running[pool.submit(check, m, 4096)] = m
                 pending.remove(m)
         if not running:
             raise SystemExit("Dependency cycle")
         finished, _ = wait(running, return_when=FIRST_COMPLETED)
         for f in finished:
-            running.pop(f)
-            done.add(f.result())
+            m = running.pop(f)
+            try:
+                done.add(f.result())
+            except MemoryLimit as exc:
+                print(f"{exc}; retrying alone with 8500 MiB", flush=True)
+                heavy.add(m)
+                pending.add(m)
         if len(done) % 50 == 0 or not pending and not running:
             print(f"Checked {len(done)}/{len(files)} modules", flush=True)
 
 theorems = ["lastPure", "target", "finite", "indexed"]
 audit = "import NDCSGeneral.Q3.Pass14.Final14\n" + "".join(
     f"#print axioms NDCSGeneral.Q3.Fourteen.{t}\n" for t in theorems)
-result = subprocess.run(["lean", "--stdin", *flags], input=audit, env=env,
+result = subprocess.run(["lean", "--stdin", *flags, "-M4096"], input=audit, env=env,
                         cwd=root, check=True, stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT, text=True)
 print(result.stdout)
