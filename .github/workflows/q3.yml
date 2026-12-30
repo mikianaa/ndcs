@@ -1,0 +1,62 @@
+name: Q3 Lean verification
+on:
+  push:
+    branches: ['lean/q3-verified', main]
+    paths:
+      - 'lean-general/lean-toolchain'
+      - 'lean-general/lakefile.toml'
+      - 'lean-general/lake-manifest.json'
+      - 'lean-general/NDCSGeneral/Q3/**'
+      - 'lean-general/NDCSGeneral/Q3Adapter.lean'
+      - 'lean-general/Q3_SOURCES.sha256'
+      - 'lean-general/scripts/build_q3.py'
+      - '.github/workflows/q3.yml'
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'lean-general/lean-toolchain'
+      - 'lean-general/lakefile.toml'
+      - 'lean-general/lake-manifest.json'
+      - 'lean-general/NDCSGeneral/Q3/**'
+      - 'lean-general/NDCSGeneral/Q3Adapter.lean'
+      - 'lean-general/Q3_SOURCES.sha256'
+      - 'lean-general/scripts/build_q3.py'
+      - '.github/workflows/q3.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  q3:
+    name: Strict Q3 proof and Mathlib adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: lean-general
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Rebuild and audit the standalone Q3 theorem
+        run: |
+          lean --version
+          python3 scripts/build_q3.py --jobs 3
+      - name: Download Mathlib cache
+        run: lake exe cache get
+      - name: Build original NDCS definitions
+        run: lake build @NDCS/+NDCS.Basic:olean
+      - name: Verify the Mathlib adapter
+        run: |
+          set -o pipefail
+          lake env bash -c 'export LEAN_PATH="$PWD/.q3-build:$LEAN_PATH"; lean -j1 -DElab.async=false -DwarningAsError=true -M8500 -DautoImplicit=false -DrelaxedAutoImplicit=false NDCSGeneral/Q3Adapter.lean' | tee q3-adapter-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("q3-adapter-audit.log").read_text()
+          m = re.search(r"'NDCS.gcd_two_or_three' depends on axioms: \[([^\]]*)\]", s)
+          if not m or set(x.strip() for x in m[1].split(",") if x.strip()) - {"propext", "Classical.choice", "Quot.sound"}:
+              raise SystemExit("Missing or unexpected axiom report")
+          print("PASS: Mathlib adapter")
+          PY

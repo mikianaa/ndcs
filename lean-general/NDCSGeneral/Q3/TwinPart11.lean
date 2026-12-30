@@ -1,0 +1,17 @@
+import NDCSGeneral.Q3.TwinData
+
+namespace NDCSGeneral.Q3.Three
+open DP
+set_option maxRecDepth 30000
+set_option maxHeartbeats 12000000
+
+theorem twinBlock88 : twins (segment 180224 2048) twinState88 = (8013029556524811226174746927366922,8201545942245538459106186035184413,twinState89) := by decide +kernel
+theorem twinBlock89 : twins (segment 182272 2048) twinState89 = (8158359012661378171287549377820727,8328207568371115241998006486445982,twinState90) := by decide +kernel
+theorem twinBlock90 : twins (segment 184320 2048) twinState90 = (8217485367430606091868140205799960,8363838441195970399713027281986038,twinState91) := by decide +kernel
+theorem twinBlock91 : twins (segment 186368 2048) twinState91 = (7204021756292603790436234533223713,7309995253350772153343064971766375,twinState92) := by decide +kernel
+theorem twinBlock92 : twins (segment 188416 2048) twinState92 = (7133752628858228932780080620658977,7214669558297785153243534481423701,twinState93) := by decide +kernel
+theorem twinBlock93 : twins (segment 190464 2048) twinState93 = (6880037881044927200939495140009321,6932628892942470435207788471682600,twinState94) := by decide +kernel
+theorem twinBlock94 : twins (segment 192512 2048) twinState94 = (6521132308280709139049278951199847,6545921398308128756074437577174679,twinState95) := by decide +kernel
+theorem twinBlock95 : twins (segment 194560 2048) twinState95 = (6266316052560436568996396431306266,6262702431757685170658472994854486,twinState96) := by decide +kernel
+
+end NDCSGeneral.Q3.Three

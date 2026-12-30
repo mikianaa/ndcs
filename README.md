@@ -1,4 +1,29 @@
-# Exponent compression in nearly disjoint covering systems
+# Covering systems: exponent compression and square-free intersections
+
+**Yu Hashimoto**
+
+This repository contains two distinct research results. The square-free intersection theorem below is fully formalized in Lean; the exponent-compression manuscript and its original formalization are maintained separately.
+
+## Q(3): square-free gcd-two-or-three intersection
+
+**Theorem.** Let \(D\) be a finite set of pairwise distinct square-free integers greater than 1, and suppose residue classes \(a_d \pmod d\), \(d\in D\), cover \(\mathbb Z\). Then distinct \(d,e\in D\) satisfy \(\gcd(d,e)\in\{2,3\}\) and the corresponding classes intersect.
+
+This strengthens square-free NDCS nonexistence. It does **not** claim that the gcd is necessarily 2, nor does it remove the square-free hypothesis. Q(2) and the nonsquarefree extension remain open in this project.
+
+- [Lean proof (standalone)](lean-general/NDCSGeneral/Q3/Pass14/Final14.lean): `NDCSGeneral.Q3.Fourteen.target`, `finite`, `indexed`.
+- [Mathlib adapter](lean-general/NDCSGeneral/Q3Adapter.lean): `NDCS.gcd_two_or_three`.
+- [Strict CI verification](https://github.com/mikianaa/ndcs-exponent-compression/actions/runs/52282411968): completed successfully at `5d8050442dfe1d3871e7ce2cc4893f82e4df0b43`; 1,782 standalone modules replayed, standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`). No independent human review is claimed.
+
+Reproduce the standalone proof (Lean 4.30.0):
+
+```sh
+cd lean-general
+python3 scripts/build_q3.py --jobs 3
+```
+
+See [`lean-general/README.md`](lean-general/README.md) for both the Q(3) and related weak-squarefree results. The Q(3) proof was developed with AI assistance. Unfinished alternative proofs and Q(2) exploration are not included.
+
+## Exponent compression in nearly disjoint covering systems
 
 **Yu Hashimoto** · **Preprint v1 · 20 December 2026** · [Paper (PDF)](paper/NDCS-prime-power-compression.pdf) · [LaTeX source](paper/main.tex) · [日本語の証明ノート](docs/GENERAL_17_JA.md)
 
@@ -8,7 +33,7 @@ In 1988 Berger, Erdős, Felzenbaum and Fraenkel asked whether the integers can b
 
 The paper proves a more general sufficient condition. It excludes an NDCS whenever the moduli have exponent at most one at each of 2, 3, 5, 7, 11 and 13. Exponents at larger primes are unrestricted. An exponent compression lemma extends this to certain repeated prime powers.
 
-> **Status.** This is a computer-assisted proof that has **not yet been independently reviewed**. The finite computations are reproducible with the standard library of Python. The Lean formalization in [`lean/`](lean/) covers the definitions and the logical reductions, not yet the analytic core. See [Formalization status](#formalization-status).
+> **Status.** This is a computer-assisted proof that has **not yet been independently reviewed**. The finite computations are reproducible with the standard library of Python. The Lean formalization in [`lean/`](lean/) covers the definitions and the logical reductions, not yet the analytic core. See [Formalization status](#formalization-status) for the exponent-compression project only.
 
 ## How the argument fits together
 
@@ -59,7 +84,8 @@ No statement of the paper is assumed as an `axiom`. Theorem 4 appears only as a 
 ```
 paper/          LaTeX source and PDF
 verification/   Python programs and stored certificates
-lean/           Lean 4 formalization (Mathlib)
+lean/           Exponent-compression Lean 4 formalization (Mathlib)
+lean-general/   Square-free intersection theorems and Q(3) Lean proof
 docs/           Japanese proof note and further reading
 hexagon/        Submission metadata for the Hexagon repository
 ```
