@@ -1,4 +1,4 @@
-# Q(3) on product boxes (verification branch; full CI pending)
+# Q(3) on product boxes (verified branch)
 
 Let P be a finite set of primes and let X_p be a set containing at least p
 distinct elements for each p in P. For a finite collection of nonempty supports
@@ -25,14 +25,32 @@ of alphabet sizes is required. Nonempty supports and uniqueness of supports
 are essential hypotheses of this interface. This statement does not resolve
 Q(2), the arbitrary non-square-free-modulus case, or mixed exponent levels.
 
+## Relation to earlier work
+
+The product-box viewpoint comes from M. A. Berger, P. Erdős, A. Felzenbaum,
+and A. S. Fraenkel, [Nearly Disjoint Covering Systems](https://www.renyi.hu/~p_erdos/1988-18.pdf),
+*Ars Combinatoria* 25B (1988), pp. 231–246. Section 1 (Lemma I) treats cell
+intersections, and Lemma VII identifies cosets with cells using prime-power
+digits. Their cell index records free coordinates; our support records fixed
+coordinates and is its complement in the square-free setting. The product-box
+statement above is a CRT-equivalent formulation of the square-free Q(3)
+strengthening, not a new lattice-box framework.
+
 ## Verification status
 
 - ProductBoxReduction.lean: both transfer theorems checked with Lean 4.30.0,
   strict warning/implicit flags and seven existing dependency modules.
   Standard axioms only (propositional extensionality, choice, quotient soundness).
 - ProductBoxTheorem.lean: links the transfer to the existing Fourteen.target.
-  The full 1784-module replay including this linking file is still pending.
-  The original 1782-module public proof sources are unchanged.
+  The [full CI replay](https://github.com/mikianaa/ndcs/actions/runs/53132576598)
+  succeeded on 2 January 2027 (JST), at commit
+  [8422ec11d46b](https://github.com/mikianaa/ndcs/commit/8422ec11d46b14ae0430dcbc13c53e9a2d90e75b).
+  All 1784 modules were checked. All eight audited declarations, including
+  `ProductBox.product_box` and `ProductBox.indexed_via_product_box`, depend only
+  on `propext`, `Classical.choice`, and `Quot.sound`. The Mathlib adapter
+  `NDCS.gcd_two_or_three` also passed. The original 1782-module public proof
+  sources are unchanged. Verification is of the linked commit; this branch
+  has not been merged into main.
 
 The original Q(3) build can be extended by running
 `cd lean-general && python3 scripts/build_q3.py --jobs 1` using Lean 4.30.0.
