@@ -1,8 +1,18 @@
-# Covering systems: exponent compression and square-free intersections
+# Nearly disjoint covering systems (NDCS): nonexistence for square-free moduli
 
-**Yu Hashimoto**
+**Yu Hashimoto** · Mathematical research in covering congruences, number theory and formal verification
 
-This repository contains two distinct research results. The square-free intersection theorem below is fully formalized in Lean; the exponent-compression manuscript and its original formalization are maintained separately.
+## Abstract and main result
+
+A nearly disjoint covering system (NDCS) is a finite covering of the integers by residue classes with distinct moduli greater than one, such that classes with noncoprime moduli never intersect. The existence problem was posed in [*Nearly disjoint covering systems* (1988)](https://combinatorica.hu/~p_erdos/1988-18.pdf) by Marc Berger, Paul Erdős, Alexander Felzenbaum and Aviezri Fraenkel.
+
+**Square-free NDCS nonexistence:** no nearly disjoint covering system with square-free moduli exists. More precisely, **Q(3)** states that every finite covering system with pairwise distinct square-free moduli greater than one contains two intersecting residue classes whose greatest common divisor (gcd) of the moduli is exactly 2 or 3. This stronger result is formalized in Lean 4 and verified by CI. It resolves the square-free case of the 1988 existence question, not the unrestricted problem.
+
+The repository also contains a separate, computer-assisted preprint on exponent compression, which has not yet been independently reviewed and is only partially formalized. The stronger gcd=2 assertion (Q(2)) and the unrestricted NDCS question are not established here.
+
+**Keywords:** nearly disjoint covering systems; covering systems of congruences; distinct (incongruent) covering systems; squarefree moduli; residue classes; Chinese remainder theorem (CRT); gcd intersection theorem; Erdős covering problems; distortion method; Lean 4; Mathlib; computer-assisted proof.
+
+**日本語:** 平方自由な相異なる法をもつ被覆系には、法の最大公約数が 2 または 3 で交わる合同類が必ず存在する（Q(3)）。従って平方自由な nearly disjoint covering system は存在しない。一般の非平方自由の場合と Q(2) は未解決であり、ここで主張していない。
 
 ## Q(3): square-free gcd-two-or-three intersection
 
