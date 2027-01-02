@@ -90,19 +90,22 @@ with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         if len(done) % 50 == 0 or not pending and not running:
             print(f"Checked {len(done)}/{len(files)} modules", flush=True)
 
-theorems = ["lastPure", "target", "finite", "indexed"]
-audit = "import NDCSGeneral.Q3.Pass14.Final14\n" + "".join(
-    f"#print axioms NDCSGeneral.Q3.Fourteen.{t}\n" for t in theorems)
+theorems = [f"NDCSGeneral.Q3.Fourteen.{t}" for t in ["lastPure", "target", "finite", "indexed"]]
+theorems += [f"NDCSGeneral.Q3.Parity.{t}" for t in [
+    "no_cover_of_H", "clean_implies_H", "squarefree_odd_no_cover",
+    "H_not_clean", "noTwo_not_H", "H_target_iff",
+    "parity_recoloring_noncoverage", "odd_squarefree_noncoverage"]]
+audit = "import NDCSGeneral.Q3.Pass14.Final14\nimport NDCSGeneral.Q3.ParityRecoloringFinal\n" + "".join(
+    f"#print axioms {t}\n" for t in theorems)
 result = subprocess.run(["lean", "--stdin", *flags, "-M4096"], input=audit, env=env,
                         cwd=root, check=True, stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT, text=True)
 print(result.stdout)
 found = dict(re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", result.stdout))
-for t in theorems:
-    name = "NDCSGeneral.Q3.Fourteen." + t
+for name in theorems:
     if name not in found:
         raise SystemExit(f"Missing axiom report: {name}")
     if set(x.strip() for x in found[name].split(",") if x.strip()) - {
             "propext", "Classical.choice", "Quot.sound"}:
         raise SystemExit(f"Unexpected axioms: {name}: {found[name]}")
-print("PASS: unconditional Q(3) and both adapters, standard axioms only.")
+print("PASS: unconditional Q(3), parity recoloring, odd square-free corollary and adapters, standard axioms only.")

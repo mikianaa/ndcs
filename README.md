@@ -33,6 +33,23 @@ python3 scripts/build_q3.py --jobs 3
 
 See [`lean-general/README.md`](lean-general/README.md) for both the Q(3) and related weak-squarefree results. The Q(3) proof was developed with AI assistance. Unfinished alternative proofs are not included.
 
+## Parity recoloring: a strict intermediate nonexistence condition
+
+Consider a finite family of distinct square-free moduli greater than one and suppose no intersecting pair has gcd exactly 2. Choose a parity not covered by a modulus-2 class. Keep every odd modulus and every even class on this parity; project each surviving modulus to its odd core (remove the factor 2 when present), retaining the residue on that core.
+
+Form the graph whose vertices are the projected occurrences, and whose edges join intersecting classes having core gcd exactly 3. Let (H) require that for some such parity:
+
+1. If a core modulus occurs twice, at most one of its two occurrences is incident to an edge.
+2. Every edge-incident occurrence has a nontrivial gcd with every duplicated core modulus.
+
+**Theorem.** No such family satisfying (H) covers the integers. The proof recolors edge-incident occurrences as even moduli and uses exactly one even lift of every duplicated core. Together with one modulus-2 class on the opposite parity, this would produce a square-free covering violating Q(3). All chosen even cores share prime factors pairwise.
+
+The Q(3) nonintersection hypothesis implies (H), which in turn implies the Q(2) nonintersection hypothesis. Both inclusions are strict on finite square-free families, as shown by explicit Lean examples. Every distinct square-free odd family satisfies (H), giving a new deduction of the [known square-free odd covering nonexistence theorem of Balister–Bollobás–Morris–Sahasrabudhe–Tiba](https://arxiv.org/abs/1901.11465). As universal nonexistence theorems, the Q(3) assertion and the (H) assertion are logically equivalent by the recoloring reduction.
+
+- [Definitions and reduction](lean-general/NDCSGeneral/Q3/ParityRecoloring.lean), including the strictness examples and logical equivalence.
+- [Unconditional theorem and odd corollary](lean-general/NDCSGeneral/Q3/ParityRecoloringFinal.lean): `NDCSGeneral.Q3.Parity.parity_recoloring_noncoverage`, `odd_squarefree_noncoverage`.
+- Developed with AI assistance, not independently peer-reviewed. The standalone Q(3) replay includes these two modules and checks all associated theorem axioms.
+
 ## Counterexample to Q(2): the gcd-two assertion
 
 On 2 January 2027, an explicit covering of the integers by 430 pairwise distinct square-free moduli was verified. No intersecting pair has gcd exactly 2. This refutes Q(2) while remaining consistent with Q(3).
@@ -41,7 +58,7 @@ On 2 January 2027, an explicit covering of the integers by 430 pairwise distinct
 - [All 430 residue-modulus pairs](verification/q2/counterexample.csv)
 - Exact reproducible verification: `python3 verification/q2/verify.py` (standard library only).
 
-The counterexample has been independently checked with two exact CRT enumerators. Lean formalization and independent human review are pending.
+The counterexample has been independently checked with two exact CRT enumerators; the Lean native-checker proof has passed on a verification branch, with the additional compiler axiom disclosed. Kernel-only verification and independent human review are pending. The same construction and Q(3) give the exact square-free [critical multiplicity `s_sf(5) = 3`](verification/q2/README.md#critical-square-free-multiplicity-at-5).
 
 ## Exponent compression in nearly disjoint covering systems
 
