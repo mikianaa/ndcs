@@ -47,6 +47,12 @@ Chunyin Zhao and Taiheng Zhou define `s_sf(r)` to be the minimum possible maximu
 
 This corollary is a finite-parameter result for the square-free restriction, not a solution of the general (prime-power allowed) critical multiplicity or the distinct odd-covering problem. The lower-bound argument uses the existing Lean-verified Q(3) theorem; the full corollary is given here as a mathematical reduction, not yet as a separately kernel-checked Lean theorem. No priority or peer-review claim is made.
 
+## Related constructions
+
+The use of a residual fiber modulo 6 and multiplier lifts has a close precedent in Zhao and Bi, [*A Distinct Covering System Avoiding Multiples of 4, 9 and 5*, Proposition 1](https://github.com/Naszt/covering-system-papers/blob/4f888c7bdca2c089428f33b55f6ef13c140c1164/papers/avoiding-multiples-4-9-5/avoiding-multiples-4-9-5.tex), added to their public repository on 30 December 2026 ([commit](https://github.com/Naszt/covering-system-papers/commit/4f888c7bdca2c089428f33b55f6ef13c140c1164)). Their construction uses the four multipliers 1, 2, 3, 6 and establishes an unrestricted critical-multiplicity bound at 7, allowing prime powers. The construction here instead uses 1, 3, 6, square-free moduli and the absence of intersecting gcd-2 pairs. We do not claim novelty for the residual-fiber lifting technique itself.
+
+An earlier explicit odd covering of maximum multiplicity three is given in Filaseta's [Theorem 4](https://people.math.sc.edu/filaseta/papers/coverpap.pdf#page=13); that construction allows prime powers and the prime 3, so it does not establish the square-free critical multiplicity at 5 above.
+
 ## Provenance and verification status
 
 The construction was obtained during an OpenAI Codex Astra 6.3 research run under Yu Hashimoto's direction. Independent checking identified a defective root fiber in the initial proposal; the label allocation was repaired, then checked by an adaptive CRT traversal and a separate fixed-order exact Python verifier. The published CSV and code use the repaired construction. The result has not been independently human-reviewed; no novelty or priority claim is made. The full counterexample theorem `Q2Counterexample.counterexample` passed the [kernel-only Lean 4.30.0 CI](https://github.com/mikianaa/ndcs/actions/runs/53293628638), with exactly `propext`, `Classical.choice`, and `Quot.sound`. There is no `native_decide` in the generated final proof. The original native-checker source is retained as an explicit generator template. To reconstruct and verify the kernel-only source:
