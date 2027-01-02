@@ -8,7 +8,7 @@ A nearly disjoint covering system (NDCS) is a finite covering of the integers by
 
 **Square-free NDCS nonexistence:** no nearly disjoint covering system with square-free moduli exists. More precisely, **Q(3)** states that every finite covering system with pairwise distinct square-free moduli greater than one contains two intersecting residue classes whose greatest common divisor (gcd) of the moduli is exactly 2 or 3. This stronger result is formalized in Lean 4 and verified by CI. It resolves the square-free case of the 1988 existence question, not the unrestricted problem.
 
-The repository also contains a separate, computer-assisted preprint on exponent compression, which has not yet been independently reviewed and is only partially formalized. The stronger gcd=2 assertion (Q(2)) is false: see the explicit [430-class counterexample](verification/q2/README.md), verified by exact CRT computation. The unrestricted NDCS question remains open.
+The stronger gcd=2 assertion (Q(2)) is false: see the explicit [430-class counterexample](verification/q2/README.md), verified by exact CRT computation. The unrestricted NDCS question remains open.
 
 **Keywords:** nearly disjoint covering systems; covering systems of congruences; distinct (incongruent) covering systems; squarefree moduli; residue classes; Chinese remainder theorem (CRT); gcd intersection theorem; Erdős covering problems; distortion method; Lean 4; Mathlib; computer-assisted proof.
 
@@ -22,7 +22,7 @@ This strengthens square-free NDCS nonexistence. It does **not** claim that the g
 
 - [Lean proof (standalone)](lean-general/NDCSGeneral/Q3/Pass14/Final14.lean): `NDCSGeneral.Q3.Fourteen.target`, `finite`, `indexed`.
 - [Mathlib adapter](lean-general/NDCSGeneral/Q3Adapter.lean): `NDCS.gcd_two_or_three`.
-- [Strict CI verification](https://github.com/mikianaa/ndcs-exponent-compression/actions/runs/52282411968): completed successfully at `5d8050442dfe1d3871e7ce2cc4893f82e4df0b43`; 1,782 standalone modules replayed, standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`). No independent human review is claimed.
+- [Strict CI verification](https://github.com/mikianaa/ndcs/actions/runs/52282411968): completed successfully at `5d8050442dfe1d3871e7ce2cc4893f82e4df0b43`; 1,782 standalone modules replayed, standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`). No independent human review is claimed.
 
 Reproduce the standalone proof (Lean 4.30.0):
 
@@ -43,81 +43,20 @@ On 2 January 2027, an explicit covering of the integers by 430 pairwise distinct
 
 The counterexample has been independently checked with two exact CRT enumerators. Lean formalization and independent human review are pending.
 
-## Exponent compression in nearly disjoint covering systems
-
-**Yu Hashimoto** · **Preprint v1 · 20 December 2026** · [Paper (PDF)](paper/NDCS-prime-power-compression.pdf) · [LaTeX source](paper/main.tex) · [日本語の証明ノート](docs/GENERAL_17_JA.md)
-
-In 1988 Berger, Erdős, Felzenbaum and Fraenkel asked whether the integers can be covered by finitely many residue classes with distinct moduli greater than one, where two classes may meet only if their moduli are coprime. Such a cover is a *nearly disjoint covering system* (NDCS).
-
-**Main consequence.** There is no NDCS whose moduli are all square-free. This includes systems with least modulus 2 or 3. Equivalently, in every covering of the integers by distinct square-free moduli greater than one, some two classes with non-coprime moduli intersect.
-
-The paper proves a more general sufficient condition. It excludes an NDCS whenever the moduli have exponent at most one at each of 2, 3, 5, 7, 11 and 13. Exponents at larger primes are unrestricted. An exponent compression lemma extends this to certain repeated prime powers.
-
-> **Status.** This is a computer-assisted proof that has **not yet been independently reviewed**. The finite computations are reproducible with the standard library of Python. The Lean formalization in [`lean/`](lean/) covers the definitions and the logical reductions, not yet the analytic core. See [Formalization status](#formalization-status) for the exponent-compression project only.
-
-## How the argument fits together
-
-1. **Lemma 3** restricts a prime-power coordinate to one lift of each first digit. A bound on repeated positive exponents keeps the surviving moduli distinct.
-2. **Theorem 4** excludes an NDCS whenever the moduli have exponent at most one at the first six primes. Sections 3–8 give the case analysis, a distortion comparison and certified finite sums.
-3. **Theorem 1** applies the lemma in a suitable order and then Theorem 4. **Corollary 2** follows because every compression cost vanishes for square-free moduli.
-
-## Reproduce the computations
-
-Use Python 3.12 or later with assertions enabled. Only the standard library is needed. The script works in a temporary directory and compares the results with the stored certificates exactly.
-
-```sh
-cd verification
-python experiments/reproduce.py
-```
-
-It takes about one to two minutes. Expected results:
-
-| Check | Expected result |
-| --- | --- |
-| [Exponent compression](verification/experiments/check_compression.py) | 360 of the 720 orders work for the example in Section 2 |
-| [Main calculation](verification/experiments/verify_general.py) | [36 upper bounds](verification/results/general17_certificate.json), largest 0.998817789 rounded up |
-| [Numerical audit](verification/experiments/audit_general.py) | [All 36 values](verification/results/general17_audit.json) agree within 0.000001 using different arithmetic |
-| [Boundary test](verification/experiments/probe_general13.py) | Three bounds exceed one if arbitrary powers are allowed from 13. This is inconclusive |
-| [Literature examples](verification/experiments/check_literature_examples.py) | An example from the literature leaves 110 of 315 residues uncovered |
-
-The certificates store integer numerators with a common scale. The margin below one bounds a probability in a distorted measure. It is not a lower bound for the natural density of uncovered integers.
-
-The primary and audit programs share the case classification. Their agreement checks the numerical estimates, not the case analysis.
-
-## Formalization status
-
-The Lean 4 project in [`lean/`](lean/) uses Mathlib. Build it with `lake build` inside that folder.
-
-| Part of the paper | Lean status |
-| --- | --- |
-| Definitions of ND, covering and NDCS | Formalized |
-| Two classes meet iff residues agree modulo the gcd | Proved |
-| ND restated as incongruence modulo the gcd | Proved |
-| Corollary 2 from Theorem 4 | Proved, with Theorem 4 as an explicit hypothesis |
-| Lemma 3 and Theorem 1 | Not yet formalized |
-| Theorem 4: case analysis, distortion comparison, certified sums | Not formalized |
-
-No statement of the paper is assumed as an `axiom`. Theorem 4 appears only as a named hypothesis `SixPrimeTheorem` in the statements that depend on it.
-
 ## Repository layout
 
-```
-paper/          LaTeX source and PDF
-verification/   Python programs and stored certificates
-lean/           Exponent-compression Lean 4 formalization (Mathlib)
-lean-general/   Square-free intersection theorems and Q(3) Lean proof
-docs/           Japanese proof note and further reading
-hexagon/        Submission metadata for the Hexagon repository
-```
+- `lean-general/`: current Lean 4 proofs, adapters and replay instructions.
+- `verification/q2/`: explicit counterexample and exact verification code.
+- Historical sources and proof artifacts are retained for reproducibility; the earlier exponent-compression preprint is no longer presented as a current result.
 
-## How to cite
+## Citation
 
-See [CITATION.cff](CITATION.cff).
+See [CITATION.cff](CITATION.cff) and the archived Lean-verified Q(3) software release, [DOI: 10.5281/zenodo.25866858](https://doi.org/10.5281/zenodo.25866858).
 
-## AI assistance
+## AI assistance and verification
 
-All proofs, the verification programs and the manuscript were produced by **OpenAI Codex Astra 6.3**, an AI system. Yu Hashimoto directed the work and is responsible for its publication. The Lean formalization and this repository were prepared with Claude (Anthropic). The case analysis and its translation into the computation require independent review. No priority claim is made.
+The research and verification code were developed with OpenAI Codex Astra and Claude under Yu Hashimoto's direction. Formal verification is not peer review; independent human review remains needed. No priority claim is made.
 
 ## License
 
-Code and the Lean formalization: MIT, see [LICENSE](LICENSE). The paper text and figures: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Code and Lean formalization: MIT, see [LICENSE](LICENSE). Historical paper text and figures: CC BY 4.0.
