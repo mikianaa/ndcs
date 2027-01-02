@@ -1,0 +1,45 @@
+name: Q(2) Lean native-checker proof
+on:
+  push:
+    paths:
+      - 'verification/q2/Q2CounterexampleNative.lean'
+      - 'verification/q2/counterexample.csv'
+      - '.github/workflows/q2-lean-native.yml'
+  pull_request:
+    paths:
+      - 'verification/q2/Q2CounterexampleNative.lean'
+      - 'verification/q2/counterexample.csv'
+      - '.github/workflows/q2-lean-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match Lean classes against CSV
+        run: |
+          python3 - <<'PY'
+          import csv, re
+          from pathlib import Path
+          p = Path('verification/q2')
+          data = (p / 'Q2CounterexampleNative.lean').read_text().split('def classes : List (Nat × Nat) := [', 1)[1].split(']', 1)[0]
+          lean = [(int(a), int(m)) for a,m in re.findall(r'\((\d+),\s*(\d+)\)', data)]
+          with (p / 'counterexample.csv').open() as f:
+              rows = [(int(r['residue']), int(r['modulus'])) for r in csv.DictReader(f)]
+          assert len(rows) == 430 and lean == rows
+          PY
+      - name: Install pinned Lean 4.30.0
+        run: |
+          curl -fsSL https://github.com/leanprover/lean4/releases/download/v4.30.0/lean-4.30.0-linux.tar.zst -o lean.tar.zst
+          echo '4dad74141c2c119ca1aa626656be83b8e14238afba97271fd7bf1eb3f081b319  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+      - name: Verify native-checker formalization and audit axioms
+        run: |
+          set -o pipefail
+          ./lean-4.30.0-linux/bin/lean -DwarningAsError=true verification/q2/Q2CounterexampleNative.lean | tee lean.log
+          grep -q "'Q2Counterexample.counterexample' depends on axioms" lean.log
+          grep -q 'check_certificate._native.native_decide.ax_' lean.log
+          ! grep -q sorryAx lean.log
