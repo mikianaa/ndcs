@@ -1,0 +1,21 @@
+name: Q(2) counterexample verification
+on:
+  push:
+    paths:
+      - 'verification/q2/**'
+      - '.github/workflows/q2-counterexample.yml'
+  pull_request:
+    paths:
+      - 'verification/q2/**'
+      - '.github/workflows/q2-counterexample.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-crt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact covering and gcd condition
+        run: python3 verification/q2/verify.py
