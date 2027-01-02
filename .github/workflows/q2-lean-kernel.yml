@@ -1,0 +1,43 @@
+name: Q(2) kernel-only verification
+on:
+  push:
+    branches: ['verify/q2-kernel']
+    paths:
+      - 'verification/q2/**'
+      - '.github/workflows/q2-lean-kernel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate residual-state certificate
+        run: python3 verification/q2/generate_kernel.py Q2CounterexampleKernel.lean
+      - name: Install pinned Lean 4.30.0
+        run: |
+          curl -fsSL https://github.com/leanprover/lean4/releases/download/v4.30.0/lean-4.30.0-linux.tar.zst -o lean.tar.zst
+          echo '4dad74141c2c119ca1aa626656be83b8e14238afba97271fd7bf1eb3f081b319  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+      - name: Check kernel theorem and axioms
+        run: |
+          set -o pipefail
+          ./lean-4.30.0-linux/bin/lean -j1 -DwarningAsError=true Q2CounterexampleKernel.lean | tee lean-kernel.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text=Path("lean-kernel.log").read_text()
+          m=re.search(r"'Q2Counterexample.counterexample' depends on axioms: \[([^\]]*)\]",text,re.S)
+          assert m, text
+          axioms={s.strip() for s in m.group(1).split(",")}
+          assert axioms <= {"propext","Classical.choice","Quot.sound"}, axioms
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Q2CounterexampleKernel
+          path: |
+            Q2CounterexampleKernel.lean
+            lean-kernel.log
