@@ -49,4 +49,11 @@ This corollary is a finite-parameter result for the square-free restriction, not
 
 ## Provenance and verification status
 
-The construction was obtained during an OpenAI Codex Astra 6.3 research run under Yu Hashimoto's direction. Independent checking identified a defective root fiber in the initial proposal; the label allocation was repaired, then checked by an adaptive CRT traversal and a separate fixed-order exact Python verifier. The published CSV and code use the repaired construction. The result has not been independently human-reviewed; no novelty or priority claim is made. A Lean proof using a native decision procedure passed CI on [the verification branch](https://github.com/mikianaa/ndcs/tree/verify/q2-lean); its additional compiler-generated axiom is disclosed. The kernel-only check is in progress.
+The construction was obtained during an OpenAI Codex Astra 6.3 research run under Yu Hashimoto's direction. Independent checking identified a defective root fiber in the initial proposal; the label allocation was repaired, then checked by an adaptive CRT traversal and a separate fixed-order exact Python verifier. The published CSV and code use the repaired construction. The result has not been independently human-reviewed; no novelty or priority claim is made. The full counterexample theorem `Q2Counterexample.counterexample` passed the [kernel-only Lean 4.30.0 CI](https://github.com/mikianaa/ndcs/actions/runs/53293628638), with exactly `propext`, `Classical.choice`, and `Quot.sound`. There is no `native_decide` in the generated final proof. The original native-checker source is retained as an explicit generator template. To reconstruct and verify the kernel-only source:
+
+```sh
+python3 verification/q2/generate_kernel.py Q2CounterexampleKernel.lean
+lean -j1 -DwarningAsError=true Q2CounterexampleKernel.lean
+```
+
+The generator constructs 292 residual-state proofs, and each transition is independently checked by the Lean kernel. The CI artifact includes the complete generated Lean source and axiom report.
