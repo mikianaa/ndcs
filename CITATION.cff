@@ -1,11 +1,10 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite the preprint."
-title: "Exponent compression in nearly disjoint covering systems"
+message: "If you use this research, please cite the repository and the corresponding archived software version."
+title: "Nearly disjoint covering systems: square-free intersection theorems"
 authors:
   - family-names: "Hashimoto"
     given-names: "Yu"
-version: "1.0"
-date-released: "2026-12-20"
+type: software
 license: MIT
 repository-code: "https://github.com/mikianaa/ndcs"
 keywords:
@@ -18,11 +17,20 @@ keywords:
   - covering congruences
   - Chinese remainder theorem
   - distortion method
+  - Lean 4
 abstract: >-
-  We study a question of Berger, Erdős, Felzenbaum and Fraenkel: can residue classes with
-  distinct moduli cover the integers if pairs of classes meet only when their moduli are
-  coprime? We give a sufficient condition for noncoverage in terms of repeated prime-power
-  extensions of a common factor, and treat systems in which the first six primes occur to
-  exponent at most one using a distortion argument and finite integer computations. In
-  particular, the argument excludes every square-free nearly disjoint cover, including those
-  with least modulus two or three.
+  The repository contains a Lean-verified proof that every finite covering
+  of the integers by pairwise distinct square-free moduli greater than one
+  has intersecting residue classes with gcd exactly two or three, and an
+  explicit counterexample to the gcd-two-only assertion. The unrestricted
+  nearly disjoint covering problem remains open.
+preferred-citation:
+  type: software
+  title: "Nonexistence of Square-Free Nearly Disjoint Covering Systems: A Lean-Verified Proof"
+  authors:
+    - family-names: "Hashimoto"
+      given-names: "Yu"
+  version: "0.1.0"
+  date-released: "2027-01-01"
+  doi: "10.5281/zenodo.25866858"
+  url: "https://zenodo.org/records/25866858"
